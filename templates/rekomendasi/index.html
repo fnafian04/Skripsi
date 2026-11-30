@@ -58,6 +58,7 @@
     }
 
     const isDark = document.documentElement.dataset.theme === 'dark';
+    const isMobile = window.innerWidth <= 560;
     const ringBorder = isDark ? '#141d30' : '#ffffff';
 
     const chart = echarts.init(el);
@@ -79,14 +80,14 @@
         {
           name: 'Pujian Aspek',
           type: 'pie',
-          radius: ['28%', '46%'],
+          radius: isMobile ? ['22%', '38%'] : ['28%', '46%'],
           center: ['50%', '52%'],
           avoidLabelOverlap: true,
           itemStyle: { borderColor: ringBorder, borderWidth: 1.5 },
           label: {
             show: true,
             overflow: 'none',
-            lineHeight: 12,
+            lineHeight: isMobile ? 11 : 12,
             formatter: function (p) {
               const shortNames = {
                 'Makanan dan Minuman': 'Makanan &\nMinuman',
@@ -99,13 +100,13 @@
               const shortLabel = shortNames[p.name] || p.name;
               return shortLabel + ': ' + p.value;
             },
-            fontSize: 9.5,
+            fontSize: isMobile ? 9 : 9.5,
             fontWeight: 700
           },
           labelLine: {
             show: true,
-            length: 6,
-            length2: 8,
+            length: isMobile ? 4 : 6,
+            length2: isMobile ? 5 : 8,
             smooth: 0.15
           },
           data: positiveItems.map(function (it, idx) {

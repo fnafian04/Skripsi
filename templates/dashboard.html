@@ -192,11 +192,11 @@
 
   let barChart = null;
   let donutChart = null;
-  let lastIsMobile = window.innerWidth < 520;
+  let lastIsMobile = window.innerWidth <= 600;
 
   function renderCharts() {
     const isDark = document.documentElement.dataset.theme === 'dark';
-    const isMobile = window.innerWidth < 520;
+    const isMobile = window.innerWidth <= 600;
     lastIsMobile = isMobile;
     const textColor = isDark ? '#d0e3ff' : '#162e3a';
     const gridColor = isDark ? '#233354' : '#d3dfe6';
@@ -210,30 +210,45 @@
       barChart.setOption({
         tooltip: {
           trigger: 'axis',
+          confine: true,
           axisPointer: { type: 'shadow' }
         },
         legend: {
           top: 0,
           right: 4,
-          textStyle: { color: textColor, fontSize: 12 }
+          textStyle: { color: textColor, fontSize: isMobile ? 11 : 12 }
         },
-        grid: { left: 16, right: 16, top: 38, bottom: 10, containLabel: true },
+        grid: {
+          left: isMobile ? 8 : 16,
+          right: isMobile ? 8 : 16,
+          top: 38,
+          bottom: isMobile ? 14 : 10,
+          containLabel: true
+        },
         xAxis: {
           type: 'category',
           data: stats.map(s => s.label),
           axisLabel: {
             color: textColor,
-            fontSize: 11,
+            fontSize: isMobile ? 10 : 11,
             interval: 0,
-            rotate: 0,
-            lineHeight: 15,
+            rotate: isMobile ? 20 : 0,
+            lineHeight: isMobile ? 13 : 15,
             formatter: function (val) { return wrapAspectLabel(val, true); }
           },
           axisLine: { lineStyle: { color: gridColor } }
         },
         yAxis: {
           type: 'value',
-          axisLabel: { color: textColor, fontSize: 11 },
+          axisLabel: {
+            color: textColor,
+            fontSize: isMobile ? 10 : 11,
+            formatter: function (val) {
+              if (!isMobile || val < 1000) return val.toLocaleString('id-ID');
+              const k = val / 1000;
+              return (Number.isInteger(k) ? k : k.toFixed(1).replace('.', ',')) + 'rb';
+            }
+          },
           splitLine: { lineStyle: { color: gridColor, type: 'dashed' } }
         },
         series: [
@@ -242,14 +257,14 @@
             type: 'bar',
             data: stats.map(s => s.positif),
             itemStyle: { color: '#1dc4b3', borderRadius: [6, 6, 0, 0] },
-            barMaxWidth: 28
+            barMaxWidth: isMobile ? 20 : 28
           },
           {
             name: 'Negatif',
             type: 'bar',
             data: stats.map(s => s.negatif),
             itemStyle: { color: '#d86c70', borderRadius: [6, 6, 0, 0] },
-            barMaxWidth: 28
+            barMaxWidth: isMobile ? 20 : 28
           }
         ]
       });
@@ -262,10 +277,11 @@
           text: 'Jumlah Segmen Positif per Aspek',
           left: 'center',
           top: 4,
-          textStyle: { color: textColor, fontSize: 15, fontWeight: 700 }
+          textStyle: { color: textColor, fontSize: isMobile ? 13 : 15, fontWeight: 700 }
         },
         tooltip: {
           trigger: 'item',
+          confine: true,
           formatter: function (p) {
             const pctPos = p.data.pctPos;
             return '<strong>' + p.name + '</strong><br/>'
@@ -277,8 +293,8 @@
           {
             name: 'Pujian Aspek',
             type: 'pie',
-            radius: isMobile ? ['28%', '46%'] : ['32%', '52%'],
-            center: ['50%', '56%'],
+            radius: isMobile ? ['22%', '38%'] : ['32%', '52%'],
+            center: ['50%', isMobile ? '58%' : '56%'],
             avoidLabelOverlap: true,
             itemStyle: {
               borderColor: ringBorder,
@@ -292,8 +308,8 @@
               },
               rich: {
                 lbl: {
-                  fontSize: isMobile ? 10 : 11,
-                  lineHeight: 14,
+                  fontSize: isMobile ? 9.5 : 11,
+                  lineHeight: isMobile ? 12 : 14,
                   fontWeight: 700,
                   color: 'inherit'
                 }
@@ -301,8 +317,8 @@
             },
             labelLine: {
               show: true,
-              length: isMobile ? 6 : 10,
-              length2: isMobile ? 8 : 12,
+              length: isMobile ? 4 : 10,
+              length2: isMobile ? 6 : 12,
               smooth: 0.15
             },
             data: stats.map(function (s, idx) {
@@ -323,7 +339,7 @@
 
   renderCharts();
   window.addEventListener('resize', function () {
-    const isMobileNow = window.innerWidth < 520;
+    const isMobileNow = window.innerWidth <= 600;
     if (isMobileNow !== lastIsMobile) {
       renderCharts();
       return;
