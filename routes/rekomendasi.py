@@ -117,14 +117,12 @@ def _load_ranked_catalog(state_key):
                     key=lambda item: (item['positif'], item['persen_positif']),
                     reverse=True,
                 )
+                addr_part = f" {k.alamat}" if (k.alamat and k.alamat != '—') else ''
+                q_str = f"{k.nama or 'Kafe'}{addr_part} Kota Malang"
                 ranked_list.append({
                     'id': k.id,
                     'place_id': k.place_id,
-                    'url_maps': (
-                        f"https://www.google.com/maps/search/?api=1"
-                        f"&query={quote_plus((k.nama or 'Kafe') + ' Malang')}"
-                        f"&query_place_id={k.place_id}"
-                    ),
+                    'url_maps': f"https://www.google.com/maps/search/?api=1&query={quote_plus(q_str)}",
                     'nama': k.nama,
                     'alamat': k.alamat or '—',
                     'rating_gmaps': rating_gmaps,
