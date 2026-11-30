@@ -87,8 +87,8 @@
   <article class="sinta-chart-card">
     <div class="sinta-card-header">
       <div>
-        <p class="eyebrow">Peta Kekuatan Kafe WFC</p>
-        <h2>Proporsi Pujian 6 Aspek</h2>
+        <p class="eyebrow">Sebaran Segmen Positif</p>
+        <h2>Jumlah Segmen Positif 6 Aspek</h2>
       </div>
       <span class="sinta-pill sinta-pill-matcha">{{ '%.1f'|format(total_pos / total_all * 100) }}% Positif</span>
     </div>
@@ -259,7 +259,7 @@
       donutChart = echarts.init(donutEl);
       donutChart.setOption({
         title: {
-          text: 'Tingkat Kekuatan Aspek',
+          text: 'Jumlah Segmen Positif per Aspek',
           left: 'center',
           top: 4,
           textStyle: { color: textColor, fontSize: 15, fontWeight: 700 }

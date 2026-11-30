@@ -2,9 +2,46 @@
 {% block title %}Bantuan & Panduan — Nafinder Sistem Rekomendasi Kafe WFC{% endblock %}
 {% block content %}
 <header class="page-intro">
-  <p class="eyebrow">Panduan penggunaan sistem</p>
-  <p class="lede">Selamat datang kembali, <strong>{{ session.get('username', '') }}</strong>. Halaman ini menjelaskan alur lengkap pemakaian sistem — mulai dari mencari rekomendasi kafe untuk <em>Work From Cafe</em> (WFC) hingga memahami cara kerja pengolahan data dan model kecerdasan buatan di balik layar.</p>
+  <p class="eyebrow">Panduan penggunaan sistem &amp; ringkasan metode</p>
+  <p class="lede">Selamat datang, <strong>{{ session.get('username') or 'Pengunjung Nafinder' }}</strong>. Halaman ini menjelaskan alur pemakaian sistem rekomendasi kafe untuk <em>Work From Cafe</em> (WFC) di Kota Malang serta formula matematis di balik perhitungan skor dan klasifikasi sentimennya.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:.65rem;margin-top:.85rem;">
+    <a class="badge badge-matcha" style="padding:.48rem .95rem;text-decoration:none;" href="{{ url_for('rekomendasi.index') }}">Mulai Cari Kafe WFC &rarr;</a>
+    <a class="badge" style="padding:.48rem .95rem;text-decoration:none;border:1px solid var(--border);" href="{{ url_for('dokumentasi.index') }}">Baca Penjelasan Metode Lengkap</a>
+  </div>
 </header>
+
+<!-- Ringkasan Rumus Matematis Metode (Tampil Langsung di Awal) -->
+<section class="workflow-panel" aria-label="Ringkasan rumus matematis metode">
+  <div class="section-heading" style="margin-top:0;">
+    <div>
+      <p class="eyebrow">Landasan matematis sistem</p>
+      <h2>Ringkasan Rumus Matematis Metode (TF-IDF L2, MNB, &amp; Skor WFC)</h2>
+    </div>
+    <a class="sinta-pill sinta-pill-matcha" style="text-decoration:none;" href="{{ url_for('dokumentasi.index') }}">Detail Formula &rarr;</a>
+  </div>
+  <div class="metric-formulas">
+    <article class="metric-card">
+      <strong>1. Deteksi Aspek (Rule-Based Lexicon)</strong>
+      <p>Setiap ulasan dipecah menjadi sub-kalimat pada tanda koma dan kata pertentangan, lalu dicocokkan ke kamus 158 kata kunci untuk 6 aspek layanan sebelum preprocessing.</p>
+      <div class="math-block">\[\operatorname{Aspek}(s)=\{c \in C \mid \exists w \in K_c,\, w \in s\}\]</div>
+    </article>
+    <article class="metric-card">
+      <strong>2. Pembobotan TF-IDF &amp; Normalisasi L2</strong>
+      <p>Kata unigram dan bigram (minimal muncul di 2 dokumen latih) diberi bobot sublinear TF, smooth IDF, dan dinormalisasi panjang vektor L2.</p>
+      <div class="math-block">\[\widehat{w}_{t,d}=\frac{\left(1+\ln f_{t,d}\right)\left(\ln\frac{N+1}{df(t)+1}+1\right)}{\sqrt{\sum_k w_{k,d}^2}}\]</div>
+    </article>
+    <article class="metric-card">
+      <strong>3. Multinomial Naive Bayes (\(\alpha = 0{,}1\))</strong>
+      <p>Prediksi biner Positif/Negatif dipilih lewat aturan Maximum A Posteriori (MAP) dalam skala logaritma natural dengan pemulusan Laplace \(\alpha = 0{,}1\).</p>
+      <div class="math-block">\[\hat{C}(d)=\arg\max_{C_i}\left[\ln P(C_i)+\sum_{j}\widehat{w}_{j,d}\ln\frac{T_{C_i,x_j}+\alpha}{\sum_{t\in V} T_{C_i,t}+|V|\alpha}\right]\]</div>
+    </article>
+    <article class="metric-card">
+      <strong>4. Skor Rekomendasi Kafe WFC (70:30)</strong>
+      <p>Kafe yang lolos filter logika AND empat fasilitas diurutkan memakai 70% sentimen positif WFC (atau rata-rata aspek lain jika belum ada segmen WFC) dan 30% rating Maps.</p>
+      <div class="math-block">\[R_k=\left(0{,}70\times\operatorname{PersenPositif}_{k,\text{WFC}}\right)+\left(0{,}30\times\frac{\text{Rating}_k}{5}\times 100\right)\]</div>
+    </article>
+  </div>
+</section>
 
 <!-- 1. Alur Penggunaan Interaktif dengan Panah Visual -->
 <section class="workflow-panel">
@@ -123,9 +160,13 @@
   <article class="help-card">
     <span class="help-number">2</span>
     <h2>Dua Dataset di Dalam Sistem</h2>
-    <p>Sistem menyimpan korpus penuh (<strong>dataset_semprog.csv</strong> — 324 kafe) untuk rekomendasi luas, serta data pembanding berlabel anotator (<strong>dataset_Nov_preprocessed.csv</strong> — 2.000 label seimbang).</p>
+    <p>Sistem menyimpan keseluruhan hasil scraping (<strong>dataset_semprog.csv</strong> — 324 kafe) untuk pembanding luas, serta dataset aktif berlabel anotator (<strong>dataset_Nov_preprocessed.csv</strong> — 2.000 label seimbang).</p>
   </article>
 </section>
+<script>
+window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]}};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 {% endblock %}
 
 {% block scripts %}

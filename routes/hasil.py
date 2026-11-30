@@ -1,6 +1,6 @@
 """Blueprint hasil klasifikasi — metrik model & confusion matrix."""
 
-from flask import Blueprint, render_template, session, redirect, url_for, request, jsonify
+from flask import Blueprint, flash, render_template, session, redirect, url_for, request, jsonify
 from db import SessionLocal
 from models import EvaluasiModel
 from processing import dataset_workflow as wf
@@ -18,6 +18,7 @@ def _login_required():
 def index():
     guard = _login_required()
     if guard:
+        flash('Silakan login terlebih dahulu untuk mengakses fitur pengelolaan dataset dan pengujian model lengkap.', 'info')
         return guard
 
     db = SessionLocal()

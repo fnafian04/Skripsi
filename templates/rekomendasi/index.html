@@ -28,7 +28,7 @@
 
 <div class="doc-callout">
   <strong>Bagaimana daftar & peringkat (#1, #2, ...) disusun?</strong>
-  <p><strong>Skor Rekomendasi (0–100)</strong> dihitung dari <strong>70% Persentase Sentimen Positif Aspek WFC</strong> ditambah <strong>30% Rating Google Maps ternormalisasi</strong>. Diagram donat di sisi kanan setiap kafe menunjukkan sebaran jumlah pujian pada enam aspek (<em>arahkan kursor ke diagram untuk detail</em>).</p>
+  <p><strong>Skor Rekomendasi (0–100)</strong> memadukan <strong>70% Sentimen Positif WFC</strong> (atau <strong>Rerata Positif Aspek Tersedia</strong> jika 0 segmen WFC) dan <strong>30% Rating Google Maps</strong> ternormalisasi. Kafe dengan segmen WFC minimal <strong>N &ge; 10</strong> masuk peringkat terverifikasi, sedangkan kafe dengan <strong>N &lt; 10</strong> ditempatkan pada daftar terpisah bertanda data belum cukup.</p>
 </div>
 
 {% include 'rekomendasi/_results.html' %}

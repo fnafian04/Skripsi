@@ -15,7 +15,7 @@
     </div>
     <span class="dataset-badge badge-done">Format CSV</span>
   </div>
-  <p class="muted">Dataset penuh hasil scraping (<strong>dataset_semprog.csv</strong>) dan dataset pembanding berlabel anotator (<strong>dataset_Nov_preprocessed.csv</strong>) sudah tersimpan aman. Anda dapat mengunggah berkas CSV tambahan tanpa menimpa kedua dataset utama.</p>
+  <p class="muted">Dataset utama aktif berlabel anotator (<strong>dataset_Nov_preprocessed.csv</strong>, 2.000 segmen) dan arsip korpus penuh hasil scraping awal (<strong>dataset_semprog.csv</strong>, 109.778 baris awal dengan 98.962 ulasan valid) sudah tersimpan aman. Anda dapat mengunggah berkas CSV tambahan tanpa menimpa kedua berkas penelitian tersebut.</p>
   <form method="post" action="{{ url_for('dataset.upload') }}" enctype="multipart/form-data">
     <label for="dataset-file">Pilih berkas dataset (.csv)</label>
     <input id="dataset-file" name="dataset_file" type="file" accept=".csv,text/csv" required>
@@ -54,7 +54,12 @@
             {% endif %}
           </td>
           <td>{{ d.size_formatted }}</td>
-          <td>{{ "{:,}".format(d.row_count) }} contoh</td>
+          <td>
+            {{ "{:,}".format(d.row_count) }} baris
+            {% if d.name == 'dataset_semprog.csv' %}
+            <br><small class="muted">(98,962 ulasan valid)</small>
+            {% endif %}
+          </td>
           <td class="pipeline-status-cell actions-cell">
             {% if d.name == fixed_dataset %}
             <span class="dataset-badge badge-done">Dataset Final</span>

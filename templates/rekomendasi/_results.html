@@ -1,26 +1,16 @@
 <div id="recommendation-results">
 {% if kafe_list %}
-<div class="listing-heading">
-  <div>
-    <p class="eyebrow">Daftar peringkat kafe</p>
-    <h2>{{ total_cocok }} kafe untuk dipertimbangkan</h2>
-    {% if search %}<p class="muted">Hasil pencarian untuk “{{ search }}”.</p>{% endif %}
-  </div>
-  <span class="muted">Menampilkan Peringkat #1 s/d #{{ kafe_list|length }}</span>
-</div>
-
-<div class="recommendation-list">
-    {% for k in kafe_list %}
-    <article class="recommendation-card recommendation-card-sinta{% if loop.index <= 3 %} recommendation-card-top{% endif %}">
+{% macro render_cafe_card(k, rank_no) %}
+    <article class="recommendation-card recommendation-card-sinta{% if rank_no <= 3 %} recommendation-card-top{% endif %}">
       <!-- Kolom 1: Badge Peringkat Jelas -->
-      <div class="rank-box{% if loop.index <= 3 %} rank-box-top-{{ loop.index }}{% endif %}">
+      <div class="rank-box{% if rank_no <= 3 %} rank-box-top-{{ rank_no }}{% endif %}">
         <span class="rank-caption">Peringkat</span>
-        <strong class="rank-number">#{{ loop.index }}</strong>
+        <strong class="rank-number">#{{ rank_no }}</strong>
       </div>
 
       <!-- Kolom 2: Identitas Kafe & Fasilitas -->
       <div class="recommendation-main">
-        <p class="eyebrow">Peringkat #{{ loop.index }} Rekomendasi WFC</p>
+        <p class="eyebrow">{% if k.wfc_memenuhi_ambang %}Peringkat #{{ rank_no }} Rekomendasi WFC{% else %}Urutan Indikatif #{{ rank_no }} &bull; Data WFC Belum Cukup (N &lt; {{ min_wfc_threshold }}){% endif %}</p>
         <h3>{{ k.nama }}</h3>
         <p class="muted">{{ k.alamat }}</p>
         <div class="tag-row" style="margin-top:.55rem;">
@@ -28,6 +18,13 @@
           {% if k.stopkontak %}<span class="tag{% if f.stopkontak %} tag-matcha{% endif %}">Stopkontak</span>{% endif %}
           {% if k.meja_kerja %}<span class="tag{% if f.meja_kerja %} tag-matcha{% endif %}">Meja kerja</span>{% endif %}
           {% if k.buka_24jam %}<span class="tag{% if f.buka_24jam %} tag-matcha{% endif %}">24 jam</span>{% endif %}
+          {% if k.wfc_fallback_used %}
+          <span class="tag tag-terra">Fallback 0 WFC</span>
+          {% elif not k.wfc_memenuhi_ambang %}
+          <span class="tag">{{ k.wfc_n }} segmen WFC (N &lt; {{ min_wfc_threshold }})</span>
+          {% else %}
+          <span class="tag tag-matcha">Terverifikasi WFC (N={{ k.wfc_n }})</span>
+          {% endif %}
         </div>
         <a class="maps-button" href="{{ k.url_maps }}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M12 21s7-6.1 7-12A7 7 0 1 0 5 9c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.4"/></svg><span>Buka di Maps</span></a>
       </div>
@@ -41,7 +38,7 @@
         <div class="score-meter" aria-hidden="true"><span style="width: {{ [k.skor_akhir, 100]|min }}%"></span></div>
         <div class="score-breakdown-list">
           <div class="score-breakdown-item">
-            <span>{% if k.wfc_fallback_used %}Rerata Positif (70%){% else %}Sentimen WFC (70%){% endif %}</span>
+            <span>{% if k.wfc_fallback_used %}Rerata Positif Aspek (70%){% else %}Sentimen WFC (70%){% endif %}</span>
             <b>{{ '%.1f'|format(k.persen_wfc) }}% <em>(+{{ '%.1f'|format(k.poin_wfc) }} pt)</em></b>
           </div>
           <div class="score-breakdown-item">
@@ -55,7 +52,7 @@
         </div>
       </div>
 
-      <!-- Kolom 4: Diagram Interaktif Bergaya SINTA (Peta Pujian 6 Aspek) -->
+      <!-- Kolom 4: Diagram Interaktif Bergaya (Peta Pujian 6 Aspek) -->
       <div class="recommendation-chart-col">
         <span class="score-title">Peta Pujian 6 Aspek</span>
         {% if k.aspek_breakdown %}
@@ -65,8 +62,43 @@
         {% endif %}
       </div>
     </article>
-    {% endfor %}
+{% endmacro %}
+
+<div class="listing-heading">
+  <div>
+    <p class="eyebrow">{% if total_terverifikasi == 0 %}Daftar indikatif (Data WFC belum cukup){% else %}Daftar peringkat kafe{% endif %}</p>
+    <h2>{{ total_cocok }} kafe untuk dipertimbangkan</h2>
+    {% if total_terverifikasi == 0 %}
+    <p class="muted" style="margin-top:.2rem;">Daftar terpisah bertanda data WFC belum cukup (N &lt; {{ min_wfc_threshold }}) &mdash; 0 kafe memenuhi ambang N &ge; {{ min_wfc_threshold }} pada sampel aktif (maks. N={{ max_wfc_n }} segmen).</p>
+    {% endif %}
+    {% if search %}<p class="muted">Hasil pencarian untuk “{{ search }}”.</p>{% endif %}
+  </div>
+  <span class="muted">Menampilkan {% if total_terverifikasi == 0 %}Urutan Indikatif{% else %}Peringkat{% endif %} #1 s/d #{{ kafe_list|length }}</span>
 </div>
+
+{% if total_terverifikasi > 0 %}
+<div class="recommendation-list">
+  {% for k in kafe_terverifikasi %}
+    {{ render_cafe_card(k, loop.index) }}
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if total_data_terbatas > 0 %}
+{% if total_terverifikasi > 0 %}
+<div class="listing-heading" style="margin-top: 1.5rem;">
+  <div>
+    <p class="eyebrow">Daftar terpisah (Data belum cukup)</p>
+    <h2>Data WFC Belum Cukup (N &lt; {{ min_wfc_threshold }}) &mdash; {{ total_data_terbatas }} kafe</h2>
+  </div>
+</div>
+{% endif %}
+<div class="recommendation-list">
+  {% for k in kafe_data_terbatas %}
+    {{ render_cafe_card(k, loop.index) }}
+  {% endfor %}
+</div>
+{% endif %}
 {% else %}
   {% if total_ulasan_tersimpan == 0 %}
   <div class="flash flash-info">Belum ada hasil rekomendasi yang tersedia. Buka <a href="{{ url_for('dataset.index') }}">Upload Dataset</a> untuk memeriksa status sistem.</div>

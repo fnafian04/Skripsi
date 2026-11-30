@@ -1,7 +1,7 @@
 """Dashboard ringkasan hasil pipeline Nafinder."""
 import threading
 import time
-from flask import Blueprint, render_template, session, redirect, url_for
+from flask import Blueprint, render_template
 from db import SessionLocal
 from models import EvaluasiModel, Kafe, LabelSentimen, Ulasan
 from processing.workflow_state import read_state
@@ -14,18 +14,8 @@ _DASH_LOCK = threading.Lock()
 _DASH_CACHE: dict = {'key': None, 'ts': 0.0, 'data': None}
 
 
-def _login_required():
-    if 'user_id' not in session:
-        return redirect(url_for('auth.login'))
-    return None
-
-
 @bp.route('/')
 def index():
-    guard = _login_required()
-    if guard:
-        return guard
-
     state = read_state()
     state_key = (state.get('dataset_name'), state.get('run_id'), state.get('finished_at'))
     now = time.monotonic()
@@ -85,6 +75,4 @@ def index():
 
 @bp.route('/bantuan')
 def bantuan():
-    if 'user_id' not in session:
-        return redirect(url_for('auth.login'))
     return render_template('dashboard/bantuan.html')

@@ -23,7 +23,7 @@ PENANDA_TEMPLATE = re.compile(
     flags=re.I,
 )
 PECAH_BAGIAN = re.compile(
-    r",\s*|\s+(?:tapi|namun|tetapi|padahal|meski|walaupun|sedangkan|however|although)\s+",
+    r",\s*(?:(?:tapi|namun|tetapi|padahal|meski|walaupun|sedangkan|however|although)\s+)?|\s+(?:tapi|namun|tetapi|padahal|meski|walaupun|sedangkan|however|although)\s+",
     flags=re.I,
 )
 TAHAN_BERSIH = " ;:.!?\t\"'“”‘’"

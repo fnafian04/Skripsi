@@ -2,7 +2,7 @@
 
 import threading
 import time
-from flask import Blueprint, render_template, session, redirect, url_for, request
+from flask import Blueprint, render_template, request
 from db import SessionLocal
 from models import Kafe, SkorAspek, Ulasan
 from processing.workflow_state import read_state
@@ -26,12 +26,6 @@ def _format_aspek(aspek: str) -> str:
 _REK_TTL = 60.0
 _REK_LOCK = threading.Lock()
 _REK_CACHE: dict = {'key': None, 'ts': 0.0, 'ranked': None, 'total_ulasan': 0}
-
-
-def _login_required():
-    if 'user_id' not in session:
-        return redirect(url_for('auth.login'))
-    return None
 
 
 def _load_ranked_catalog(state_key):
@@ -62,6 +56,7 @@ def _load_ranked_catalog(state_key):
                         'kekuatan': [],
                         'kelemahan': [],
                         'breakdown': [],
+                        'wfc_n': 0,
                     }
                 pos_pct = float(s.persen_positif or 0)
                 pos_cnt = int(s.jumlah_positif or 0)
@@ -69,6 +64,8 @@ def _load_ranked_catalog(state_key):
                 neg_cnt = int(s.jumlah_negatif or 0)
                 tot_cnt = pos_cnt + net_cnt + neg_cnt
                 kafe_skor_map[s.kafe_id]['aspek_dict'][s.aspek] = pos_pct
+                if s.aspek == 'fasilitas_wfc':
+                    kafe_skor_map[s.kafe_id]['wfc_n'] = tot_cnt
                 kafe_skor_map[s.kafe_id]['breakdown'].append({
                     'aspek': s.aspek,
                     'label': _format_aspek(s.aspek),
@@ -85,8 +82,9 @@ def _load_ranked_catalog(state_key):
             ranked_list = []
             for k in active_kafes:
                 s_data = kafe_skor_map.get(
-                    k.id, {'aspek_dict': {}, 'kekuatan': [], 'kelemahan': [], 'breakdown': []}
+                    k.id, {'aspek_dict': {}, 'kekuatan': [], 'kelemahan': [], 'breakdown': [], 'wfc_n': 0}
                 )
+                wfc_n = int(s_data.get('wfc_n', 0))
                 wfc_pos = s_data['aspek_dict'].get('fasilitas_wfc')
                 wfc_fallback_used = False
                 if wfc_pos is None:
@@ -112,6 +110,8 @@ def _load_ranked_catalog(state_key):
                     'alamat': k.alamat or '—',
                     'rating_gmaps': rating_gmaps,
                     'jumlah_ulasan': int(ulasan_counts.get(k.id, 0)),
+                    'wfc_n': wfc_n,
+                    'wfc_memenuhi_ambang': wfc_n >= 10,
                     'persen_wfc': round(wfc_pos, 1),
                     'wfc_fallback_used': wfc_fallback_used,
                     'poin_wfc': poin_wfc,
@@ -142,10 +142,6 @@ def _load_ranked_catalog(state_key):
 
 @bp.route('/')
 def index():
-    guard = _login_required()
-    if guard:
-        return guard
-
     filter_24jam = request.args.get('buka_24jam') == '1'
     filter_wifi = request.args.get('wifi') == '1'
     filter_stopkontak = request.args.get('stopkontak') == '1'
@@ -176,8 +172,16 @@ def index():
             continue
         matched.append(item)
 
+    kafe_terverifikasi = [item for item in matched if item['wfc_memenuhi_ambang']]
+    kafe_data_terbatas = [item for item in matched if not item['wfc_memenuhi_ambang']]
     context = {
-        'kafe_list': matched[:50],
+        'kafe_list': matched,
+        'kafe_terverifikasi': kafe_terverifikasi,
+        'kafe_data_terbatas': kafe_data_terbatas,
+        'total_terverifikasi': len(kafe_terverifikasi),
+        'total_data_terbatas': len(kafe_data_terbatas),
+        'max_wfc_n': max((item['wfc_n'] for item in matched), default=0),
+        'min_wfc_threshold': 10,
         'total_cocok': len(matched),
         'total_ulasan_tersimpan': total_ulasan_tersimpan,
         'f': {

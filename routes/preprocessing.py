@@ -6,7 +6,7 @@ import pickle
 import threading
 import time
 import pandas as pd
-from flask import Blueprint, render_template, session, redirect, url_for, request
+from flask import Blueprint, flash, render_template, session, redirect, url_for, request
 from sqlalchemy import func, or_
 
 from db import SessionLocal
@@ -109,6 +109,7 @@ def _page_window(current: int, total: int) -> list[int | None]:
 @bp.route("/")
 def index():
     if "user_id" not in session:
+        flash("Silakan login terlebih dahulu untuk mengakses fitur pengelolaan dataset dan pengujian model lengkap.", "info")
         return redirect(url_for("auth.login"))
 
     state = read_state()

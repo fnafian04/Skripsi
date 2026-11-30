@@ -20,6 +20,7 @@ PROTECTED_DATASETS = {'dataset_Nov_preprocessed.csv', 'dataset_semprog.csv'}
 
 def login_guard():
     if 'user_id' not in session:
+        flash('Silakan login terlebih dahulu untuk mengakses fitur pengelolaan dataset dan pengujian model lengkap.', 'info')
         return redirect(url_for('auth.login'))
     return None
 
