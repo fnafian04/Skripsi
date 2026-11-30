@@ -223,6 +223,34 @@
       input.addEventListener('change', refreshResults);
     });
   }
+
+  document.addEventListener('click', function (event) {
+    const btn = event.target.closest('a.maps-button');
+    if (!btn || !btn.href) return;
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    if (!isAndroid && !isIOS) return;
+
+    event.preventDefault();
+    let queryText = '';
+    try {
+      const parsed = new URL(btn.href);
+      queryText = parsed.searchParams.get('query') || parsed.searchParams.get('q') || '';
+    } catch (e) {}
+
+    if (isAndroid) {
+      const targetQ = queryText || 'Kafe Kota Malang';
+      window.location.href =
+        'intent://maps.google.com/maps?q=' + encodeURIComponent(targetQ) +
+        '#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url=' +
+        encodeURIComponent(btn.href) + ';end';
+    } else if (isIOS) {
+      window.location.href = queryText
+        ? ('https://maps.google.com/?q=' + encodeURIComponent(queryText))
+        : btn.href;
+    }
+  });
 }());
 </script>
 {% endblock %}

@@ -222,7 +222,7 @@
       if (!rawHref || rawHref.charAt(0) === '#' || rawHref.toLowerCase().indexOf('javascript:') === 0) {
         return;
       }
-      if (link.hasAttribute('download') || (link.getAttribute('target') && link.getAttribute('target') !== '_self')) {
+      if (link.classList.contains('maps-button') || link.hasAttribute('download') || (link.getAttribute('target') && link.getAttribute('target') !== '_self')) {
         return;
       }
       if (rawHref.indexOf('/dataset/unduh') !== -1) {
