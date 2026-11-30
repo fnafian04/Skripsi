@@ -2,6 +2,7 @@
 
 import threading
 import time
+from urllib.parse import quote_plus
 from flask import Blueprint, render_template, request
 from db import SessionLocal
 from models import Kafe, SkorAspek, Ulasan
@@ -119,7 +120,11 @@ def _load_ranked_catalog(state_key):
                 ranked_list.append({
                     'id': k.id,
                     'place_id': k.place_id,
-                    'url_maps': f'https://www.google.com/maps/place/?q=place_id:{k.place_id}',
+                    'url_maps': (
+                        f"https://www.google.com/maps/search/?api=1"
+                        f"&query={quote_plus((k.nama or 'Kafe') + ' Malang')}"
+                        f"&query_place_id={k.place_id}"
+                    ),
                     'nama': k.nama,
                     'alamat': k.alamat or '—',
                     'rating_gmaps': rating_gmaps,

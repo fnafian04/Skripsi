@@ -5099,3 +5099,47 @@ html.theme-transitioning *:not(.sidebar):not(.sidebar-backdrop):not(.app-main):n
     transform: none !important;
   }
 }
+
+/* =========================================================
+   Penjelasan Metode: Anti-Clipping & Horizontal Math Scroll
+   ========================================================= */
+.doc-section,
+.doc-subsection,
+.doc-callout,
+.doc-flow,
+.doc-step,
+.doc-step > div,
+.formula-pair,
+.metric-formulas,
+.metric-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.math-block {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+.math-block mjx-container[display="true"] {
+  display: inline-block !important;
+  min-width: min-content;
+  text-align: left !important;
+  margin: .2rem 0 !important;
+  padding-right: .5rem;
+}
+
+@media (max-width: 760px) {
+  .doc-flow,
+  .formula-pair,
+  .metric-formulas,
+  .formula-variables,
+  .confusion-guide {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
