@@ -202,11 +202,8 @@
     const gridColor = isDark ? '#233354' : '#d3dfe6';
     const ringBorder = isDark ? '#141d30' : '#ffffff';
 
-    if (barChart) barChart.dispose();
-    if (donutChart) donutChart.dispose();
-
     if (barEl) {
-      barChart = echarts.init(barEl);
+      barChart = barChart || echarts.init(barEl);
       barChart.setOption({
         tooltip: {
           trigger: 'axis',
@@ -271,7 +268,7 @@
     }
 
     if (donutEl) {
-      donutChart = echarts.init(donutEl);
+      donutChart = donutChart || echarts.init(donutEl);
       donutChart.setOption({
         title: {
           text: 'Jumlah Segmen Positif per Aspek',

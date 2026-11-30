@@ -5065,3 +5065,37 @@ html[data-theme="dark"] .hero-cta-secondary {
     font-size: .85rem;
   }
 }
+
+/* =========================================================
+   Smooth Scoped Theme Transition (Light <-> Dark)
+   ========================================================= */
+.theme-icon {
+  display: inline-block;
+  transition: transform .36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.theme-transitioning .theme-icon {
+  transform: rotate(180deg) scale(1.12);
+}
+
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning *:not(.sidebar):not(.sidebar-backdrop):not(.app-main):not(.page-loader) {
+  transition:
+    background-color .32s cubic-bezier(0.22, 1, 0.36, 1),
+    color .32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color .32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow .32s cubic-bezier(0.22, 1, 0.36, 1),
+    fill .32s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke .32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning,
+  html.theme-transitioning body,
+  html.theme-transitioning *,
+  .theme-icon {
+    transition: none !important;
+    transform: none !important;
+  }
+}

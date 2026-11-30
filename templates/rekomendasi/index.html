@@ -162,7 +162,17 @@
       try { item.chart.resize(); } catch (e) {}
     });
   });
-  new MutationObserver(initCafeCharts).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(function () {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    const ringBorder = isDark ? '#141d30' : '#ffffff';
+    chartInstances.forEach(function (item) {
+      try {
+        item.chart.setOption({
+          series: [{ itemStyle: { borderColor: ringBorder, borderWidth: 1.5 } }]
+        });
+      } catch (e) {}
+    });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   const cafeSearch = document.getElementById('cafe-search');
   const filterForm = cafeSearch ? cafeSearch.form : null;
