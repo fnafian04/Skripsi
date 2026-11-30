@@ -5,7 +5,7 @@ import time
 from flask import Blueprint, render_template, request
 from db import SessionLocal
 from models import Kafe, SkorAspek, Ulasan
-from processing.workflow_state import read_state
+from processing.workflow_state import load_semprog_bundle, read_state
 from sqlalchemy import func
 
 bp = Blueprint('rekomendasi', __name__, url_prefix='/rekomendasi')
@@ -33,6 +33,20 @@ def _load_ranked_catalog(state_key):
     with _REK_LOCK:
         if _REK_CACHE['ranked'] is not None and _REK_CACHE['key'] == state_key and (now - _REK_CACHE['ts']) < _REK_TTL:
             return _REK_CACHE['ranked'], _REK_CACHE['total_ulasan']
+
+    if state_key[0] in (None, 'dataset_semprog.csv'):
+        bundle = load_semprog_bundle()
+        if bundle and isinstance(bundle.get('ranked'), list):
+            ranked_list = bundle['ranked']
+            total_ulasan_tersimpan = int(bundle.get('total_ulasan') or 0)
+            with _REK_LOCK:
+                _REK_CACHE.update({
+                    'key': state_key,
+                    'ts': time.monotonic(),
+                    'ranked': ranked_list,
+                    'total_ulasan': total_ulasan_tersimpan,
+                })
+            return ranked_list, total_ulasan_tersimpan
 
     db = SessionLocal()
     try:

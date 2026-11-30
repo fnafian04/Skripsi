@@ -4,7 +4,7 @@ import time
 from flask import Blueprint, render_template
 from db import SessionLocal
 from models import EvaluasiModel, Kafe, LabelSentimen, Ulasan
-from processing.workflow_state import read_state
+from processing.workflow_state import load_semprog_bundle, read_state
 from sqlalchemy import func, case
 
 bp = Blueprint('dashboard', __name__, url_prefix='/dashboard')
@@ -23,6 +23,14 @@ def index():
         cached = _DASH_CACHE.get('data')
         if cached and _DASH_CACHE.get('key') == state_key and (now - _DASH_CACHE.get('ts', 0.0)) < _DASH_TTL:
             return render_template('dashboard.html', **cached)
+
+    if state.get('dataset_name') in (None, 'dataset_semprog.csv'):
+        bundle = load_semprog_bundle()
+        if bundle and isinstance(bundle.get('dashboard'), dict):
+            payload = bundle['dashboard']
+            with _DASH_LOCK:
+                _DASH_CACHE.update({'key': state_key, 'ts': time.monotonic(), 'data': payload})
+            return render_template('dashboard.html', **payload)
 
     db = SessionLocal()
     try:

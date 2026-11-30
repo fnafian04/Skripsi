@@ -23,7 +23,24 @@ except OSError:
 
 _STATE_PATH = _STATE_DIR / '.pipeline_state.json'
 _BUNDLED_STATE = _BASE / 'uploads_tmp' / '.pipeline_state.json'
+_SEMPROG_BUNDLE_PATH = _BASE / 'processing' / 'assets' / 'semprog_bundle.json'
 _LOCK = threading.RLock()
+_SEMPROG_BUNDLE_CACHE = None
+
+
+def load_semprog_bundle():
+    """Muat bundel data pre-computed untuk dataset_semprog.csv jika tersedia."""
+    global _SEMPROG_BUNDLE_CACHE
+    with _LOCK:
+        if _SEMPROG_BUNDLE_CACHE is not None:
+            return _SEMPROG_BUNDLE_CACHE
+        if _SEMPROG_BUNDLE_PATH.is_file():
+            try:
+                _SEMPROG_BUNDLE_CACHE = json.loads(_SEMPROG_BUNDLE_PATH.read_text(encoding='utf-8'))
+                return _SEMPROG_BUNDLE_CACHE
+            except (OSError, ValueError):
+                return None
+    return None
 
 
 def read_state():
@@ -54,19 +71,28 @@ def read_state():
         state.setdefault('preprocessing_seconds', None)
         state.setdefault('classification_seconds', None)
 
-        # Sinkronisasi otomatis dataset_name jika kosong tapi ada file di repositori
+        # Sinkronisasi otomatis dataset_name jika kosong
         if not state.get('dataset_name'):
-            for datasets_dir in (_STATE_PATH.parent / 'datasets', _BASE / 'uploads_tmp' / 'datasets'):
-                if datasets_dir.is_dir():
-                    csvs = list(datasets_dir.glob('*.csv'))
-                    if csvs:
-                        chosen = next((c for c in csvs if 'preprocessed' in c.name or 'final' in c.name), csvs[0])
-                        state['dataset_name'] = chosen.name
-                        state['dataset_size_bytes'] = chosen.stat().st_size
-                        if state.get('status') == 'belum_dimulai':
-                            state['status'] = 'siap'
-                            state['message'] = f"Dataset '{chosen.name}' siap diproses"
-                        break
+            if _SEMPROG_BUNDLE_PATH.is_file():
+                state['dataset_name'] = 'dataset_semprog.csv'
+                state['preprocessed'] = True
+                state['classified'] = True
+                if state.get('status') == 'belum_dimulai':
+                    state['status'] = 'selesai'
+                    state['percent'] = 100
+                    state['message'] = "Dataset 'dataset_semprog.csv' aktif"
+            else:
+                for datasets_dir in (_STATE_PATH.parent / 'datasets', _BASE / 'uploads_tmp' / 'datasets'):
+                    if datasets_dir.is_dir():
+                        csvs = list(datasets_dir.glob('*.csv'))
+                        if csvs:
+                            chosen = next((c for c in csvs if 'semprog' in c.name), csvs[0])
+                            state['dataset_name'] = chosen.name
+                            state['dataset_size_bytes'] = chosen.stat().st_size
+                            if state.get('status') == 'belum_dimulai':
+                                state['status'] = 'siap'
+                                state['message'] = f"Dataset '{chosen.name}' siap diproses"
+                            break
 
         active_name = state.get('dataset_name')
         if active_name and state.get('status') not in ('berjalan', 'menunggu'):

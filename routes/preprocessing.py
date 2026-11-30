@@ -12,7 +12,7 @@ from sqlalchemy import func, or_
 from db import SessionLocal
 from models import Kafe, LabelSentimen, Ulasan
 from processing import dataset_workflow as wf
-from processing.workflow_state import read_state
+from processing.workflow_state import load_semprog_bundle, read_state
 
 bp = Blueprint("preprocessing", __name__, url_prefix="/preprocessing")
 
@@ -179,25 +179,36 @@ def index():
         if "aspek" in labels_df.columns:
             aspek_options = sorted(labels_df["aspek"].dropna().unique().tolist())
     else:
-        # Fallback database (mis. saat berjalan di Vercel tanpa cache .pkl lokal)
-        aspek_options = [
-            "fasilitas_wfc", "harga", "kebersihan",
-            "makanan_minuman", "pelayanan", "suasana",
-        ]
-        ulasan_valid_cnt, label_cnt = _get_db_counts(state_key)
-        if label_cnt > 0 or ulasan_valid_cnt > 0:
-            ds_name = active_name or "dataset_Nov_preprocessed.csv"
-            reg_meta = wf._read_registry().get(ds_name, {})
-            raw_total_est = int(reg_meta.get("row_count") or 0)
-            if not raw_total_est:
-                raw_total_est = 109778 if ds_name == "dataset_semprog.csv" else ulasan_valid_cnt
+        # Fallback bundel/database (mis. saat berjalan di Vercel tanpa cache .pkl lokal)
+        bundle = load_semprog_bundle() if active_name in (None, "dataset_semprog.csv") else None
+        if bundle and isinstance(bundle.get("preprocessing_summary"), dict):
+            ps = bundle["preprocessing_summary"]
             if summary is None:
-                summary = {
-                    "ulasan_awal": raw_total_est,
-                    "ulasan_valid": ulasan_valid_cnt,
-                    "nama_dataset": ds_name,
-                }
-            summary.setdefault("label", label_cnt)
+                summary = dict(ps)
+            else:
+                summary.update(ps)
+            aspek_options = sorted(ps.get("aspek", {}).keys())
+            label_cnt = int(ps.get("label") or 0)
+            ulasan_valid_cnt = int(ps.get("ulasan_valid") or 0)
+        else:
+            aspek_options = [
+                "fasilitas_wfc", "harga", "kebersihan",
+                "makanan_minuman", "pelayanan", "suasana",
+            ]
+            ulasan_valid_cnt, label_cnt = _get_db_counts(state_key)
+            if label_cnt > 0 or ulasan_valid_cnt > 0:
+                ds_name = active_name or "dataset_semprog.csv"
+                reg_meta = wf._read_registry().get(ds_name, {})
+                raw_total_est = int(reg_meta.get("row_count") or 0)
+                if not raw_total_est:
+                    raw_total_est = 109778 if ds_name == "dataset_semprog.csv" else ulasan_valid_cnt
+                if summary is None:
+                    summary = {
+                        "ulasan_awal": raw_total_est,
+                        "ulasan_valid": ulasan_valid_cnt,
+                        "nama_dataset": ds_name,
+                    }
+                summary.setdefault("label", label_cnt)
 
     if tab == "raw" and raw_df is not None:
         view_df = raw_df

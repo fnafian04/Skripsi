@@ -34,17 +34,23 @@ def index():
     current_state = read_state()
     fixed_path = wf.get_dataset_path(FIXED_DATASET)
     primary_path = wf.get_dataset_path(PRIMARY_DATASET)
-    if fixed_path is None:
-        flash(f"Dataset final '{FIXED_DATASET}' tidak tersedia di penyimpanan aplikasi.", 'error')
+    datasets_list = wf.list_datasets()
+    available_names = {d['name'] for d in datasets_list}
+    if primary_path is None and PRIMARY_DATASET not in available_names and fixed_path is None:
+        flash(f"Dataset utama '{PRIMARY_DATASET}' tidak tersedia di penyimpanan aplikasi.", 'error')
     elif not is_process_active():
         active_name = current_state.get('dataset_name')
-        if not active_name or (wf.get_dataset_path(active_name) is None and active_name not in PROTECTED_DATASETS):
-            fallback_name = FIXED_DATASET if fixed_path is not None else PRIMARY_DATASET
+        if not active_name or (
+            wf.get_dataset_path(active_name) is None
+            and active_name not in available_names
+            and active_name not in PROTECTED_DATASETS
+        ):
+            fallback_name = PRIMARY_DATASET if (primary_path is not None or PRIMARY_DATASET in available_names) else FIXED_DATASET
             wf.activate_dataset(fallback_name)
             current_state = read_state()
 
     datasets = wf.list_datasets()
-    order_priority = {FIXED_DATASET: 0, PRIMARY_DATASET: 1}
+    order_priority = {PRIMARY_DATASET: 0, FIXED_DATASET: 1}
     datasets.sort(key=lambda item: (order_priority.get(item['name'], 2), item['name']))
 
     return render_template(

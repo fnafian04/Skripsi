@@ -4,6 +4,7 @@ from flask import Blueprint, flash, render_template, session, redirect, url_for,
 from db import SessionLocal
 from models import EvaluasiModel
 from processing import dataset_workflow as wf
+from processing.workflow_state import load_semprog_bundle, read_state
 
 bp = Blueprint('hasil', __name__, url_prefix='/hasil')
 
@@ -20,6 +21,13 @@ def index():
     if guard:
         flash('Silakan login terlebih dahulu untuk mengakses fitur pengelolaan dataset dan pengujian model lengkap.', 'info')
         return guard
+
+    if read_state().get('dataset_name') in (None, 'dataset_semprog.csv'):
+        bundle = load_semprog_bundle()
+        if bundle and isinstance(bundle.get('dashboard'), dict):
+            evaluasi = bundle['dashboard'].get('evaluasi')
+            cm = bundle.get('confusion_matrix')
+            return render_template('hasil/index.html', evaluasi=evaluasi, cm=cm)
 
     db = SessionLocal()
     try:
