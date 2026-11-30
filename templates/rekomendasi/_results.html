@@ -73,10 +73,10 @@
     {% endif %}
     {% if search %}<p class="muted">Hasil pencarian untuk “{{ search }}”.</p>{% endif %}
   </div>
-  <span class="muted">Menampilkan {% if total_terverifikasi == 0 %}Urutan Indikatif{% else %}Peringkat{% endif %} #1 s/d #{{ kafe_list|length }}</span>
+  <span class="muted">Menampilkan {% if total_terverifikasi == 0 %}Urutan Indikatif{% else %}Peringkat{% endif %} #1 s/d #{{ shown_count }} dari {{ total_cocok }} kafe</span>
 </div>
 
-{% if total_terverifikasi > 0 %}
+{% if kafe_terverifikasi %}
 <div class="recommendation-list">
   {% for k in kafe_terverifikasi %}
     {{ render_cafe_card(k, loop.index) }}
@@ -84,7 +84,7 @@
 </div>
 {% endif %}
 
-{% if total_data_terbatas > 0 %}
+{% if kafe_data_terbatas %}
 {% if total_terverifikasi > 0 %}
 <div class="listing-heading" style="margin-top: 1.5rem;">
   <div>
@@ -97,6 +97,14 @@
   {% for k in kafe_data_terbatas %}
     {{ render_cafe_card(k, loop.index) }}
   {% endfor %}
+</div>
+{% endif %}
+
+{% if has_more %}
+<div class="load-more-wrap" style="display:flex;justify-content:center;margin:1.35rem 0 .5rem;">
+  <button type="button" class="btn-action-active load-more-btn" data-next-limit="{{ next_limit }}" style="min-height:44px;padding:.65rem 1.35rem;border-radius:99px;">
+    Tampilkan Lebih Banyak Kafe ({{ shown_count }} / {{ total_cocok }})
+  </button>
 </div>
 {% endif %}
 {% else %}

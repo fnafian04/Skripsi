@@ -179,7 +179,7 @@
   let searchTimer = null;
   let requestController = null;
 
-  function refreshResults() {
+  function refreshResults(customLimit) {
     const results = document.getElementById('recommendation-results');
     if (!filterForm || !results) return;
     const value = cafeSearch.value.trim();
@@ -187,7 +187,13 @@
     if (requestController) requestController.abort();
     requestController = new AbortController();
     const url = new URL(filterForm.action || window.location.href, window.location.origin);
-    url.search = new URLSearchParams(new FormData(filterForm)).toString();
+    const params = new URLSearchParams(new FormData(filterForm));
+    if (customLimit) {
+      params.set('limit', String(customLimit));
+    } else {
+      params.delete('limit');
+    }
+    url.search = params.toString();
     results.classList.add('is-loading');
     fetch(url, {
       headers: {'X-Requested-With': 'XMLHttpRequest'},
@@ -198,6 +204,7 @@
     }).then(function (html) {
       results.outerHTML = html;
       window.history.replaceState({}, '', url);
+      syncMapsLinks();
       initCafeCharts();
     }).catch(function (error) {
       if (error.name !== 'AbortError') console.error(error);
@@ -206,6 +213,22 @@
       if (current) current.classList.remove('is-loading');
     });
   }
+
+  function isInAppWebView() {
+    const ua = navigator.userAgent || '';
+    return /; wv\)|WhatsApp|Instagram|FBAN|FBAV|Line/i.test(ua);
+  }
+
+  function syncMapsLinks() {
+    const ua = navigator.userAgent || '';
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+    if (!isInAppWebView() && !isMobile) return;
+    document.querySelectorAll('a.maps-button').forEach(function (a) {
+      a.removeAttribute('target');
+    });
+  }
+
+  syncMapsLinks();
 
   if (cafeSearch && filterForm) {
     cafeSearch.addEventListener('input', function () {
@@ -220,35 +243,48 @@
       refreshResults();
     });
     filterForm.querySelectorAll('input[type="checkbox"]').forEach(function (input) {
-      input.addEventListener('change', refreshResults);
+      input.addEventListener('change', function () { refreshResults(); });
     });
   }
 
   document.addEventListener('click', function (event) {
+    const loadBtn = event.target.closest('[data-next-limit]');
+    if (loadBtn) {
+      const nextLimit = parseInt(loadBtn.dataset.nextLimit, 10);
+      if (nextLimit > 0) {
+        loadBtn.disabled = true;
+        loadBtn.textContent = 'Memuat kafe berikutnya...';
+        refreshResults(nextLimit);
+      }
+      return;
+    }
+
     const btn = event.target.closest('a.maps-button');
     if (!btn || !btn.href) return;
     const ua = navigator.userAgent || '';
     const isAndroid = /Android/i.test(ua);
     const isIOS = /iPhone|iPad|iPod/i.test(ua);
-    if (!isAndroid && !isIOS) return;
+    const inApp = isInAppWebView();
 
-    event.preventDefault();
-    let queryText = '';
-    try {
-      const parsed = new URL(btn.href);
-      queryText = parsed.searchParams.get('query') || parsed.searchParams.get('q') || '';
-    } catch (e) {}
+    if (inApp || isIOS) {
+      event.preventDefault();
+      btn.removeAttribute('target');
+      window.location.href = btn.href;
+      return;
+    }
 
     if (isAndroid) {
+      event.preventDefault();
+      let queryText = '';
+      try {
+        const parsed = new URL(btn.href);
+        queryText = parsed.searchParams.get('query') || parsed.searchParams.get('q') || '';
+      } catch (e) {}
       const targetQ = queryText || 'Kafe Kota Malang';
       window.location.href =
         'intent://maps.google.com/maps?q=' + encodeURIComponent(targetQ) +
         '#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url=' +
         encodeURIComponent(btn.href) + ';end';
-    } else if (isIOS) {
-      window.location.href = queryText
-        ? ('https://maps.google.com/?q=' + encodeURIComponent(queryText))
-        : btn.href;
     }
   });
 }());

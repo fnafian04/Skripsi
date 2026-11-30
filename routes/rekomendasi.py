@@ -189,17 +189,34 @@ def index():
             continue
         matched.append(item)
 
+    try:
+        limit = int(request.args.get('limit', 20))
+    except (TypeError, ValueError):
+        limit = 20
+    limit = max(20, min(350, limit))
+
     kafe_terverifikasi = [item for item in matched if item['wfc_memenuhi_ambang']]
     kafe_data_terbatas = [item for item in matched if not item['wfc_memenuhi_ambang']]
+    kafe_terverifikasi_shown = kafe_terverifikasi[:limit]
+    rem_slots = max(0, limit - len(kafe_terverifikasi_shown))
+    kafe_data_terbatas_shown = kafe_data_terbatas[:rem_slots]
+    shown_count = len(kafe_terverifikasi_shown) + len(kafe_data_terbatas_shown)
+    total_cocok = len(matched)
+    has_more = shown_count < total_cocok
+    next_limit = min(total_cocok, limit + 24)
+
     context = {
-        'kafe_list': matched,
-        'kafe_terverifikasi': kafe_terverifikasi,
-        'kafe_data_terbatas': kafe_data_terbatas,
+        'kafe_list': kafe_terverifikasi_shown + kafe_data_terbatas_shown,
+        'kafe_terverifikasi': kafe_terverifikasi_shown,
+        'kafe_data_terbatas': kafe_data_terbatas_shown,
         'total_terverifikasi': len(kafe_terverifikasi),
         'total_data_terbatas': len(kafe_data_terbatas),
+        'shown_count': shown_count,
+        'has_more': has_more,
+        'next_limit': next_limit,
         'max_wfc_n': max((item['wfc_n'] for item in matched), default=0),
         'min_wfc_threshold': 10,
-        'total_cocok': len(matched),
+        'total_cocok': total_cocok,
         'total_ulasan_tersimpan': total_ulasan_tersimpan,
         'f': {
             'buka_24jam': filter_24jam,
