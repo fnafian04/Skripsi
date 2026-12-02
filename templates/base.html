@@ -122,10 +122,6 @@
             <h1 class="restyle-page-title">{{ page_heading }}</h1>
           </div>
           <div class="restyle-topbar-actions">
-            {% if request.script_root == '/restyle' %}
-            <span class="restyle-preview-pill">Preview Desain</span>
-            <a class="restyle-classic-link" href="{{ request.path }}{% if request.query_string %}?{{ request.query_string.decode('utf-8') }}{% endif %}">Versi Asli</a>
-            {% endif %}
             <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Aktifkan tema gelap" aria-pressed="false"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-label">Tema gelap</span></button>
           </div>
         </div>

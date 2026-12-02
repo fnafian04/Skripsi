@@ -10,11 +10,17 @@ RESTYLE_PREFIX = '/restyle'
 
 
 def _wrap_restyle_wsgi(wsgi_app):
-    """Route /restyle and /restyle/... through existing blueprints via SCRIPT_NAME."""
+    """Route /restyle and /restyle/... cleanly, redirecting to canonical root when restyle is default."""
 
     def middleware(environ, start_response):
         path = environ.get('PATH_INFO', '/') or '/'
         if path == RESTYLE_PREFIX or path.startswith(RESTYLE_PREFIX + '/'):
+            if DEFAULT_UI_VARIANT != 'classic':
+                target = path[len(RESTYLE_PREFIX):] or '/'
+                qs = environ.get('QUERY_STRING') or ''
+                location = f'{target}?{qs}' if qs else target
+                start_response('302 Found', [('Location', location), ('Content-Length', '0')])
+                return [b'']
             environ['NAFINDER_UI_VARIANT'] = 'restyle'
             base_script = (environ.get('SCRIPT_NAME') or '').rstrip('/')
             environ['SCRIPT_NAME'] = base_script + RESTYLE_PREFIX
