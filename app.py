@@ -4,8 +4,8 @@ from db import Base
 import models  # register ORM models
 from routes import auth, dashboard, dataset, hasil, preprocessing, rekomendasi, dokumentasi
 
-# Set to 'restyle' when ready to promote the /restyle UI to the main routes.
-DEFAULT_UI_VARIANT = os.getenv('NAFINDER_DEFAULT_UI', 'classic').strip().lower() or 'classic'
+# Restyle is now the main UI; set NAFINDER_DEFAULT_UI=classic to revert anytime.
+DEFAULT_UI_VARIANT = os.getenv('NAFINDER_DEFAULT_UI', 'restyle').strip().lower() or 'restyle'
 RESTYLE_PREFIX = '/restyle'
 
 
@@ -21,7 +21,7 @@ def _wrap_restyle_wsgi(wsgi_app):
             environ['PATH_INFO'] = path[len(RESTYLE_PREFIX):] or '/'
         else:
             environ['NAFINDER_UI_VARIANT'] = (
-                'restyle' if DEFAULT_UI_VARIANT == 'restyle' else 'classic'
+                'classic' if DEFAULT_UI_VARIANT == 'classic' else 'restyle'
             )
         return wsgi_app(environ, start_response)
 

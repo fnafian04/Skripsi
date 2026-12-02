@@ -572,7 +572,8 @@ html[data-ui="restyle"] .flash-error {
 html[data-ui="restyle"] .btn-action-active,
 html[data-ui="restyle"] .hero-cta-btn.badge-matcha,
 html[data-ui="restyle"] .auth-card button[type="submit"],
-html[data-ui="restyle"] .load-more-btn {
+html[data-ui="restyle"] .load-more-btn,
+html[data-ui="restyle"] .result-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -591,7 +592,8 @@ html[data-ui="restyle"] .load-more-btn {
 html[data-ui="restyle"] .btn-action-active:hover:not(:disabled),
 html[data-ui="restyle"] .hero-cta-btn.badge-matcha:hover,
 html[data-ui="restyle"] .auth-card button[type="submit"]:hover,
-html[data-ui="restyle"] .load-more-btn:hover:not(:disabled) {
+html[data-ui="restyle"] .load-more-btn:hover:not(:disabled),
+html[data-ui="restyle"] .result-link:hover {
   background: var(--rs-primary-hover) !important;
   border-color: var(--rs-primary-hover) !important;
   transform: none;
@@ -738,6 +740,34 @@ html[data-ui="restyle"] .checkpoint-summary {
   border: 1px solid var(--rs-border) !important;
   border-radius: 12px !important;
   box-shadow: none !important;
+}
+
+html[data-ui="restyle"] .checkpoint-list,
+html[data-ui="restyle"] .checkpoint-list-5 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem 0.75rem;
+}
+
+html[data-ui="restyle"] .checkpoint-item:not(:last-child)::after {
+  display: none;
+}
+
+html[data-ui="restyle"] .checkpoint-item strong {
+  font-size: 0.76rem;
+  color: var(--rs-ink-strong);
+  overflow-wrap: break-word;
+}
+
+html[data-ui="restyle"] .checkpoint-item.is-done .checkpoint-dot,
+html[data-ui="restyle"] .checkpoint-item.is-active .checkpoint-dot {
+  background: var(--rs-primary) !important;
+  border-color: var(--rs-primary) !important;
+  color: #ffffff !important;
+}
+
+html[data-ui="restyle"] .stage-num-badge {
+  background: var(--rs-primary) !important;
+  color: #ffffff !important;
 }
 
 /* Cari Kafe Facility Pills & Recommendation Cards */
