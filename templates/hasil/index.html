@@ -36,7 +36,7 @@
 </div>
 <div class="result-hero">
   <div>
-    <span class="eyebrow">Ketepatan hasil pada data uji</span>
+    <span class="eyebrow">Akurasi model pada data uji</span>
     <strong>{{ '%.2f'|format(evaluasi.accuracy * 100) }}<small>%</small></strong>
     <p class="muted">{% if cm and cm.matrix %}Sebanyak {{ "{:,}".format(cm.matrix[0][0] + cm.matrix[1][1]) }} dari {{ "{:,}".format(evaluasi.jumlah_testing|int) }} sub-kalimat uji bersih ({{ '%.2f'|format(evaluasi.accuracy * 100) }}%) diprediksi sesuai dengan label acuan.{% else %}Akurasi pengujian sebesar {{ '%.2f'|format(evaluasi.accuracy * 100) }}% pada {{ "{:,}".format(evaluasi.jumlah_testing|int) }} sub-kalimat uji bersih.{% endif %}</p>
   </div>
@@ -72,7 +72,7 @@
   <article class="sinta-chart-card">
     <div class="sinta-card-header">
       <div>
-        <p class="eyebrow">Matriks Kebingungan</p>
+        <p class="eyebrow">Tabel Evaluasi</p>
         <h2>Confusion Matrix (N={{ "{:,}".format(evaluasi.jumlah_testing|int) }})</h2>
       </div>
       <span class="sinta-pill">Aktual vs Prediksi</span>
@@ -244,10 +244,18 @@
     ];
 
     let metricChart = null;
+    const isRestyle = document.documentElement.dataset.ui === 'restyle';
     function renderMetricChart() {
       const isDark = document.documentElement.dataset.theme === 'dark';
-      const textColor = isDark ? '#d0e3ff' : '#4a5568';
-      const gridColor = isDark ? '#233354' : '#e6dfd3';
+      const textColor = isRestyle
+        ? (isDark ? '#e4e4e7' : '#374151')
+        : (isDark ? '#d0e3ff' : '#4a5568');
+      const gridColor = isRestyle
+        ? (isDark ? '#27272a' : '#e2e8f0')
+        : (isDark ? '#233354' : '#e6dfd3');
+      const chartColors = isRestyle
+        ? ['#2563eb', '#0d9488', '#f59e0b']
+        : ['#10586e', '#50acc7', '#f0ad4e'];
       if (metricChart) metricChart.destroy();
       metricChart = new ApexCharts(chartEl, {
         series: [
@@ -257,7 +265,7 @@
         ],
         chart: { type: 'bar', height: 290, toolbar: { show: false }, background: 'transparent', fontFamily: 'inherit' },
         theme: { mode: isDark ? 'dark' : 'light' },
-        colors: ['#10586e', '#50acc7', '#f0ad4e'],
+        colors: chartColors,
         plotOptions: { bar: { columnWidth: '62%', borderRadius: 5, borderRadiusApplication: 'end' } },
         dataLabels: { enabled: false },
         xaxis: { categories: classNames, labels: { style: { colors: textColor, fontWeight: 600 } } },

@@ -38,7 +38,10 @@
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 <script>
 (function () {
-  const sintaColors = ['#1dc4b3', '#b197fc', '#4ea8de', '#ffb36b', '#d86c70', '#7f8ea3'];
+  const isRestyle = document.documentElement.dataset.ui === 'restyle';
+  const sintaColors = isRestyle
+    ? ['#2563eb', '#0d9488', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b']
+    : ['#1dc4b3', '#b197fc', '#4ea8de', '#ffb36b', '#d86c70', '#7f8ea3'];
   const chartInstances = [];
   let observer = null;
 
@@ -59,7 +62,10 @@
 
     const isDark = document.documentElement.dataset.theme === 'dark';
     const isMobile = window.innerWidth <= 560;
-    const ringBorder = isDark ? '#141d30' : '#ffffff';
+    const ringBorder = isRestyle
+      ? (isDark ? '#18181b' : '#ffffff')
+      : (isDark ? '#141d30' : '#ffffff');
+    const lblFontWeight = isRestyle ? 600 : 700;
 
     const chart = echarts.init(el);
     chartInstances.push({ el: el, chart: chart });
@@ -101,7 +107,7 @@
               return shortLabel + ': ' + p.value;
             },
             fontSize: isMobile ? 9 : 9.5,
-            fontWeight: 700
+            fontWeight: lblFontWeight
           },
           labelLine: {
             show: true,
@@ -164,7 +170,9 @@
   });
   new MutationObserver(function () {
     const isDark = document.documentElement.dataset.theme === 'dark';
-    const ringBorder = isDark ? '#141d30' : '#ffffff';
+    const ringBorder = isRestyle
+      ? (isDark ? '#18181b' : '#ffffff')
+      : (isDark ? '#141d30' : '#ffffff');
     chartInstances.forEach(function (item) {
       try {
         item.chart.setOption({

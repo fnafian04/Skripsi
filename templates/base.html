@@ -1,10 +1,18 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id"{% if is_restyle %} data-ui="restyle"{% endif %}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Nafinder — Sistem Rekomendasi Kafe WFC{% endblock %}</title>
+  {% if is_restyle %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  {% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261130-maps-math-v11') }}">
+  {% if is_restyle %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/restyle.css', v='20261202-v1') }}">
+  {% endif %}
   <script>
     (function () {
       var collapsed = window.innerWidth <= 960 || localStorage.getItem('nafinder-sidebar') === 'collapsed';
@@ -97,9 +105,39 @@
 
   <main class="container{% if show_shell %} app-main{% endif %}">
     {% if show_shell %}
-    <div class="content-toolbar">
-      <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Aktifkan tema gelap" aria-pressed="false"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-label">Tema gelap</span></button>
-    </div>
+      {% if is_restyle %}
+      {% set restyle_titles = {
+        'dashboard.bantuan': 'Halo, ' ~ (session.get('username') or 'Pengunjung'),
+        'rekomendasi.index': 'Cari Kafe WFC',
+        'dashboard.index': 'Ringkasan Penelitian',
+        'dokumentasi.index': 'Penjelasan Metode',
+        'dataset.index': 'Manajemen Dataset',
+        'preprocessing.index': 'Contoh Pengolahan Data',
+        'hasil.index': 'Uji Model & Evaluasi'
+      } %}
+      {% set page_heading = restyle_titles.get(request.endpoint, 'Nafinder') %}
+      <header class="restyle-topbar">
+        <div class="restyle-topbar-inner">
+          <div class="restyle-topbar-left">
+            <h1 class="restyle-page-title">{{ page_heading }}</h1>
+          </div>
+          <div class="restyle-topbar-actions">
+            {% if request.script_root == '/restyle' %}
+            <span class="restyle-preview-pill">Preview Desain</span>
+            <a class="restyle-classic-link" href="{{ request.path }}{% if request.query_string %}?{{ request.query_string.decode('utf-8') }}{% endif %}">Versi Asli</a>
+            {% endif %}
+            <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Aktifkan tema gelap" aria-pressed="false"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-label">Tema gelap</span></button>
+          </div>
+        </div>
+      </header>
+      {% else %}
+      <div class="content-toolbar">
+        <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Aktifkan tema gelap" aria-pressed="false"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-label">Tema gelap</span></button>
+      </div>
+      {% endif %}
+    {% endif %}
+    {% if is_restyle %}
+    <div class="restyle-main-inner">
     {% endif %}
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
@@ -110,6 +148,9 @@
     {% endwith %}
 
     {% block content %}{% endblock %}
+    {% if is_restyle %}
+    </div>
+    {% endif %}
   </main>
   {% if show_shell %}
   <script>

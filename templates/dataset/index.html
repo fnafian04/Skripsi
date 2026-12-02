@@ -15,7 +15,7 @@
     </div>
     <span class="dataset-badge badge-done">Format CSV</span>
   </div>
-  <p class="muted">Dataset utama aktif berlabel anotator (<strong>dataset_Nov_preprocessed.csv</strong>, 2.000 segmen) dan arsip korpus penuh hasil scraping awal (<strong>dataset_semprog.csv</strong>, 109.778 baris awal dengan 98.962 ulasan valid) sudah tersimpan aman. Anda dapat mengunggah berkas CSV tambahan tanpa menimpa kedua berkas penelitian tersebut.</p>
+  <p class="muted">Dataset utama aktif berlabel anotator (<strong>dataset_Nov_preprocessed.csv</strong>, 2.000 segmen) dan data keseluruhan hasil scraping awal (<strong>dataset_semprog.csv</strong>, 109.778 baris awal dengan 98.962 ulasan valid) sudah tersimpan aman. Anda dapat mengunggah berkas CSV tambahan tanpa menimpa kedua berkas penelitian tersebut.</p>
   <form method="post" action="{{ url_for('dataset.upload') }}" enctype="multipart/form-data">
     <label for="dataset-file">Pilih berkas dataset (.csv)</label>
     <input id="dataset-file" name="dataset_file" type="file" accept=".csv,text/csv" required>
@@ -191,7 +191,7 @@
       <span class="checkpoint-counter" id="checkpoint-counter">{{ state.checkpoint or 0 }}/6</span>
     </div>
     <ol class="checkpoint-list">
-      {% for title in ['Persiapan data', 'Potong template', 'Pecah & beri label', 'Enam tahap preprocessing', 'Simpan hasil', 'Selesai'] %}
+      {% for title in ['Persiapan data', 'Potong template', 'Pecah & beri label', 'Preprocessing 6 tahap', 'Simpan hasil', 'Selesai'] %}
       <li class="checkpoint-item" data-checkpoint="{{ loop.index }}">
         <span class="checkpoint-dot">{{ loop.index }}</span>
         <div>
@@ -582,7 +582,7 @@ async function refresh() {
     const dlBtn = document.getElementById('download-preprocessed-btn');
     if (dlBtn) {
       dlBtn.style.display = (!busy && isPreprocessed) ? 'inline-flex' : 'none';
-      if (activeDs) dlBtn.href = '/dataset/unduh/' + encodeURIComponent(activeDs);
+      if (activeDs) dlBtn.href = {{ url_for('dataset.download_preprocessed')|tojson }}.replace(/\/$/, '') + '/' + encodeURIComponent(activeDs);
     }
 
     document.getElementById('preprocess-state').textContent = busy && s.stage === 'preprocessing' ?
